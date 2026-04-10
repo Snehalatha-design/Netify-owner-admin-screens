@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Students Management | Smart Dormitory</title>
+
+<!-- Bootstrap 5 CSS + Icons (optional but clean) -->
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<!-- Font Awesome 6 (free) for icons -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+
+<style>
+  * {
+    transition: all 0.2s ease;
+  }
+  body {
+    background: #f0f2f8;
+    font-family: 'Segoe UI', Roboto, system-ui, -apple-system, 'Helvetica Neue', sans-serif;
+  }
+  .header {
+    background: linear-gradient(115deg, #1e3c72 0%, #2b4c7c 40%, #1cc88a 100%);
+    color: white;
+    padding: 28px 32px;
+    border-radius: 0 0 28px 28px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+  }
+  .stat-card {
+    background: white;
+    padding: 18px 12px;
+    border-radius: 20px;
+    text-align: center;
+    box-shadow: 0 8px 18px rgba(0,0,0,0.05);
+    transition: transform 0.2s, box-shadow 0.2s;
+    border: 1px solid rgba(0,0,0,0.03);
+  }
+  .stat-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 22px rgba(0,0,0,0.1);
+  }
+  .table-container {
+    background: white;
+    padding: 0;
+    border-radius: 24px;
+    box-shadow: 0 12px 28px rgba(0,0,0,0.08);
+    overflow: hidden;
+  }
+  .table th {
+    background-color: #f8fafd;
+    font-weight: 600;
+    border-bottom: 1px solid #e2e8f0;
+  }
+  .add-btn {
+    background: linear-gradient(135deg, #f9a826, #ff6b4a);
+    border: none;
+    color: white;
+    font-weight: 600;
+    padding: 10px 26px;
+    border-radius: 40px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+    transition: 0.2s;
+  }
+  .add-btn:hover {
+    transform: scale(1.02);
+    background: linear-gradient(135deg, #ff8c2e, #ff5722);
+    box-shadow: 0 6px 14px rgba(0,0,0,0.25);
+  }
+  .badge-occ {
+    background: #1cc88a;
+    font-weight: 500;
+    padding: 6px 12px;
+    border-radius: 30px;
+    font-size: 0.8rem;
+  }
+  .search-wrapper {
+    position: relative;
+  }
+  .search-wrapper i {
+    position: absolute;
+    left: 16px;
+    top: 12px;
+    color: #94a3b8;
+  }
+  #search {
+    padding-left: 42px;
+    border-radius: 60px;
+    border: 1px solid #e2e8f0;
+    background: #ffffff;
+    font-size: 0.95rem;
+  }
+  .btn-sm-action {
+    border-radius: 40px;
+    padding: 5px 14px;
+    margin: 0 3px;
+    font-weight: 500;
+  }
+  .modal-header-custom {
+    border-bottom: none;
+    padding-bottom: 0;
+  }
+  footer small {
+    font-size: 0.75rem;
+  }
+  .empty-row-msg td {
+    text-align: center;
+    color: #6c757d;
+    padding: 40px;
+    font-style: italic;
+  }
+  @media (max-width: 576px) {
+    .header { padding: 18px; }
+    .add-btn { padding: 6px 18px; font-size: 0.8rem; }
+    .table { font-size: 0.8rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header d-flex flex-wrap justify-content-between align-items-center">
+  <div>
+    <h3><i class="fas fa-users me-2"></i> Students Management</h3>
+    <p class="mb-0 opacity-75"><i class="fas fa-door-open me-1"></i> Manage student details, rooms, and contact info.</p>
+  </div>
+  <button class="btn add-btn mt-2 mt-sm-0" data-bs-toggle="modal" data-bs-target="#addModal">
+    <i class="fas fa-plus-circle me-1"></i> Add Student
+  </button>
+</div>
+
+<div class="container-fluid mt-4 px-3 px-lg-4">
+
+  <!-- stats row (dynamic) -->
+  <div class="row g-3 mb-4" id="statsRow">
+    <div class="col-md-4 col-sm-6">
+      <div class="stat-card">
+        <h5><i class="fas fa-user-graduate text-primary"></i> Total Students</h5>
+        <h2 id="totalCount" class="fw-bold">0</h2>
+      </div>
+    </div>
+    <div class="col-md-4 col-sm-6">
+      <div class="stat-card">
+        <h5><i class="fas fa-building text-success"></i> Unique Rooms</h5>
+        <h2 id="uniqueRooms" class="fw-bold">0</h2>
+      </div>
+    </div>
+    <div class="col-md-4 col-sm-6">
+      <div class="stat-card">
+        <h5><i class="fas fa-briefcase text-warning"></i> Occupations</h5>
+        <h2 id="occupationCount" class="fw-bold">0</h2>
+      </div>
+    </div>
+  </div>
+
+  <!-- search bar -->
+  <div class="mb-4 search-wrapper">
+    <i class="fas fa-search"></i>
+    <input type="text" id="search" class="form-control" placeholder="Search by name, room, phone or occupation...">
+  </div>
+
+  <!-- table container -->
+  <div class="table-container">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-light">
+          <tr>
+            <th><i class="fas fa-user me-1"></i> Name</th>
+            <th><i class="fas fa-door-closed me-1"></i> Room</th>
+            <th><i class="fas fa-phone-alt me-1"></i> Phone</th>
+            <th><i class="fas fa-briefcase me-1"></i> Occupation</th>
+            <th><i class="fas fa-cog me-1"></i> Actions</th>
+          </tr>
+        </thead>
+        <tbody id="studentTable">
+          <!-- preloaded sample data will be injected via JS for consistency -->
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <footer class="text-center mt-3 text-muted">
+    <small><i class="far fa-save"></i> All fields auto-reset after adding &nbsp;|&nbsp; <i class="fas fa-mobile-alt"></i> Phone exactly 10 digits</small>
+  </footer>
+</div>
+
+<!-- VIEW MODAL (bootstrap) -->
+<div class="modal fade" id="viewModal" tabindex="-1">
+<div class="modal-dialog modal-dialog-centered">
+<div class="modal-content border-0 shadow-lg rounded-4">
+<div class="modal-header bg-primary text-white rounded-top-4 border-0">
+<h5 class="modal-title"><i class="fas fa-eye me-2"></i>Student Details</h5>
+<button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+</div>
+<div class="modal-body p-4">
+  <div class="mb-3 pb-2 border-bottom"><i class="fas fa-user-circle text-primary me-2"></i><strong>Name:</strong> <span id="vname" class="ms-2 fw-semibold"></span></div>
+  <div class="mb-3 pb-2 border-bottom"><i class="fas fa-hashtag text-success me-2"></i><strong>Room:</strong> <span id="vroom" class="ms-2"></span></div>
+  <div class="mb-3 pb-2 border-bottom"><i class="fas fa-phone text-warning me-2"></i><strong>Phone:</strong> <span id="vphone" class="ms-2"></span></div>
+  <div class="mb-2"><i class="fas fa-briefcase text-info me-2"></i><strong>Occupation:</strong> <span id="vstatus" class="ms-2 badge bg-success bg-opacity-10 text-dark p-2 rounded-pill"></span></div>
+</div>
+<div class="modal-footer bg-light border-0 rounded-bottom-4">
+  <button class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+</div>
+</div>
+</div>
+</div>
+
+<!-- ADD MODAL with reset after add -->
+<div class="modal fade" id="addModal" tabindex="-1">
+<div class="modal-dialog modal-dialog-centered">
+<div class="modal-content border-0 shadow-lg rounded-4">
+<div class="modal-header bg-success text-white rounded-top-4 border-0">
+<h5 class="modal-title"><i class="fas fa-user-plus me-2"></i>Add New Student</h5>
+<button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+</div>
+<div class="modal-body p-4">
+  <div class="mb-3">
+    <label class="form-label fw-semibold"><i class="fas fa-user"></i> Full Name</label>
+    <input type="text" id="name" class="form-control" placeholder="e.g., Rahul Sharma">
+  </div>
+  <div class="mb-3">
+    <label class="form-label fw-semibold"><i class="fas fa-door-open"></i> Room Number</label>
+     <input type="tel" id="phone" maxlength="10" class="form-control" placeholder="101, 102, etc.">
+  </div>
+  <div class="mb-3">
+    <label class="form-label fw-semibold"><i class="fas fa-phone"></i> Phone (10 digits)</label>
+    <input type="tel" id="phone" maxlength="10" class="form-control" placeholder="9876543210">
+    <div class="form-text">Exactly 10 numeric digits.</div>
+  </div>
+  <div class="mb-3">
+    <label class="form-label fw-semibold"><i class="fas fa-briefcase"></i> Occupation / Status</label>
+    <input type="text" id="occupation" class="form-control" placeholder="e.g., Software Developer, Student, Swiggy Boy">
+  </div>
+  <button class="btn btn-success w-100 py-2 rounded-pill fw-bold" onclick="addStudent()">
+    <i class="fas fa-check-circle me-1"></i> Add Student
+  </button>
+</div>
+</div>
+</div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+  // ---------- DATA STORAGE (in-memory array for consistency & stats) ----------
+  let students = [
+    { name: "Rahul", room: "101", phone: "9876543210", occupation: "Software Developer" },
+    { name: "Ajay", room: "102", phone: "9876543211", occupation: "Student" },
+    { name: "Ramesh", room: "103", phone: "6565665656", occupation: "Swiggy Boy" }
+  ];
+
+  // Helper: update stats (total students, unique rooms, distinct occupations)
+  function updateStats() {
+    const total = students.length;
+    const uniqueRoomsSet = new Set(students.map(s => s.room.trim()));
+    const uniqueOccSet = new Set(students.map(s => s.occupation.trim()));
+    document.getElementById("totalCount").innerText = total;
+    document.getElementById("uniqueRooms").innerText = uniqueRoomsSet.size;
+    document.getElementById("occupationCount").innerText = uniqueOccSet.size;
+  }
+
+  // Helper: render entire table from students array (supports search filtering)
+  function renderTable(filterText = "") {
+    const tbody = document.getElementById("studentTable");
+    tbody.innerHTML = "";
+    const lowerFilter = filterText.toLowerCase();
+    const filtered = students.filter(s => 
+      s.name.toLowerCase().includes(lowerFilter) ||
+      s.room.toLowerCase().includes(lowerFilter) ||
+      s.phone.includes(lowerFilter) ||
+      s.occupation.toLowerCase().includes(lowerFilter)
+    );
+    
+    if(filtered.length === 0) {
+      const emptyRow = document.createElement("tr");
+      emptyRow.innerHTML = `<td colspan="5" class="text-center text-muted py-5"><i class="fas fa-search fa-2x mb-2 opacity-50"></i><br>No students match "${escapeHtml(filterText)}"</td>`;
+      tbody.appendChild(emptyRow);
+    } else {
+      filtered.forEach(student => {
+        const row = document.createElement("tr");
+        // sanitize for safe onclick (simple escape for quotes in arguments)
+        const safeName = escapeHtmlQuotes(student.name);
+        const safeRoom = escapeHtmlQuotes(student.room);
+        const safePhone = escapeHtmlQuotes(student.phone);
+        const safeOcc = escapeHtmlQuotes(student.occupation);
+        
+        row.innerHTML = `
+          <td class="fw-semibold">${escapeHtml(student.name)}</td>
+          <td><span class="badge bg-secondary bg-opacity-10 text-dark px-3 py-2 rounded-pill">${escapeHtml(student.room)}</span></td>
+          <td>${escapeHtml(student.phone)}</td>
+          <td><span class="badge badge-occ text-white px-3 py-2" style="background:#1cc88a;">${escapeHtml(student.occupation)}</span></td>
+          <td>
+            <button class="btn btn-sm btn-primary btn-sm-action" onclick="viewStudent('${safeName}','${safeRoom}','${safePhone}','${safeOcc}')">
+              <i class="fas fa-eye"></i> View
+            </button>
+            <button class="btn btn-sm btn-danger btn-sm-action ms-1" onclick="deleteStudentByRow('${safePhone}')">
+              <i class="fas fa-trash-alt"></i> Delete
+            </button>
+          </td>
+        `;
+        tbody.appendChild(row);
+      });
+    }
+    updateStats();
+  }
+  
+  // simple escape for HTML inside table
+  function escapeHtml(str) {
+    if(!str) return "";
+    return str.replace(/[&<>]/g, function(m) {
+      if(m === '&') return '&amp;';
+      if(m === '<') return '&lt;';
+      if(m === '>') return '&gt;';
+      return m;
+    }).replace(/[\uD800-\uDBFF][\uDC00-\uDFFF]/g, function(c) {
+      return c;
+    });
+  }
+  
+  function escapeHtmlQuotes(str) {
+    if(!str) return "";
+    return str.replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;');
+  }
+  
+  // View student (show modal)
+  window.viewStudent = function(name, room, phone, occupation) {
+    document.getElementById("vname").innerText = name;
+    document.getElementById("vroom").innerText = room;
+    document.getElementById("vphone").innerText = phone;
+    document.getElementById("vstatus").innerText = occupation;
+    const viewModal = new bootstrap.Modal(document.getElementById('viewModal'));
+    viewModal.show();
+  };
+  
+  // Delete student: using phone as unique identifier (assuming phone numbers unique, but we'll use phone + name to be safe)
+  // Actually each student may have same phone? better use index or find by combination. Use phone+name+room composite removal.
+  // Simpler: we store unique id? but for robustness, we can delete by matching name+phone+room? But easier: delete using phone + name.
+  // For consistent deletion after dynamic filtering we need to remove from array based on a unique property.
+  // However phone might not be absolutely unique if duplicate added? We'll implement safe delete by searching student with matching name+phone+room.
+  // But to guarantee we delete the correct row from original dataset, we'll pass the student index or unique reference.
+  // Better: we'll use phone + name + room to identify. But since there could be identical? improbable. We'll use combination.
+  // But also we have to ensure that after search filter, the delete still works. We'll rework delete: we will call deleteStudentByDetails.
+  window.deleteStudentByRow = function(phoneNumber, optionalName = null, optionalRoom = null) {
+    // We can also fetch from the button's context? but we'll identify using phone and name stored in row?
+    // Because we passed safePhone but not safeName extra. So we can find student in students array using phone number and also name? Phone numbers are critical.
+    // Some students might have same phone? we'll prevent duplicates? Not required but we can use filter to delete first match.
+    // Better: prompt confirmation and delete first matching phone.
+    const confirmDel = confirm("Are you sure you want to delete this student?");
+    if(!confirmDel) return;
+    
+    const index = students.findIndex(s => s.phone === phoneNumber);
+    if(index !== -1) {
+      students.splice(index, 1);
+      // re-render with current search input value
+      const searchVal = document.getElementById("search").value;
+      renderTable(searchVal);
+    } else {
+      // fallback: try to find by phone+ name? but shouldn't happen.
+      alert("Student not found or already deleted.");
+    }
+  };
+  
+  // alternative delete for legacy (also keep safe)
+  window.deleteRow = function(btn) {
+    // This is legacy method for old inline calls, but we no longer use inline deleteRow directly.
+    // We'll map to delete via closest row? but not recommended. Instead all delete buttons call deleteStudentByRow.
+    console.warn("deprecated");
+  };
+  
+  // addStudent: reset all input fields after successful addition
+  function addStudent() {
+    let name = document.getElementById("name").value.trim();
+    let room = document.getElementById("room").value.trim();
+    let phone = document.getElementById("phone").value.trim();
+    let occupation = document.getElementById("occupation").value.trim();
+    
+    // validations
+    if(name === "") {
+      alert("Please enter student name.");
+      return;
+    }
+    if(room === "") {
+      alert("Please enter room number.");
+      return;
+    }
+    if(phone === "") {
+      alert("Phone number is required.");
+      return;
+    }
+    if(phone.length !== 10 || isNaN(phone) || !/^\d{10}$/.test(phone)) {
+      alert("Phone must be exactly 10 digits (numbers only).");
+      return;
+    }
+    if(occupation === "") {
+      alert("Please enter occupation.");
+      return;
+    }
+    
+    // optional: check duplicate phone (optional warning but allow if needed)
+    const duplicatePhone = students.some(s => s.phone === phone);
+    if(duplicatePhone) {
+      if(!confirm("Student with this phone number already exists. Do you want to add another student with same phone?")) {
+        return;
+      }
+    }
+    
+    // push new student
+    const newStudent = {
+      name: name,
+      room: room,
+      phone: phone,
+      occupation: occupation
+    };
+    students.push(newStudent);
+    
+    // ---- RESET ALL FIELDS (clear form inputs) ----
+    document.getElementById("name").value = "";
+    document.getElementById("room").value = "";
+    document.getElementById("phone").value = "";
+    document.getElementById("occupation").value = "";
+    
+    // refresh table with current search filter
+    const currentSearch = document.getElementById("search").value;
+    renderTable(currentSearch);
+    
+    // close modal
+    const addModalEl = document.getElementById('addModal');
+    const modalInstance = bootstrap.Modal.getInstance(addModalEl);
+    if(modalInstance) {
+      modalInstance.hide();
+    } else {
+      // fallback hide
+      bootstrap.Modal.getInstance(addModalEl)?.hide();
+      new bootstrap.Modal(addModalEl).hide();
+    }
+    
+    // optional small visual feedback
+    const toastMsg = document.createElement('div');
+    toastMsg.className = 'position-fixed bottom-0 end-0 m-3 alert alert-success shadow rounded-pill';
+    toastMsg.innerHTML = `<i class="fas fa-check-circle"></i> Student "${escapeHtml(name)}" added successfully!`;
+    document.body.appendChild(toastMsg);
+    setTimeout(() => toastMsg.remove(), 2000);
+  }
+  
+  // Event listener for search input
+  document.getElementById("search").addEventListener("keyup", function(e) {
+    const searchTerm = e.target.value;
+    renderTable(searchTerm);
+  });
+  
+  // initial render & stats from array
+  renderTable("");
+  
+  // Ensure that when modal is opened and closed, no leftover values, but we also set reset behavior on modal hidden
+  const addModalElement = document.getElementById('addModal');
+  addModalElement.addEventListener('hidden.bs.modal', function () {
+    // When modal is closed via backdrop or X, we optionally reset fields? Actually we want fresh fields each open.
+    // But not required to reset on close? For better UX we also reset when modal opens? We'll reset fields when modal is shown.
+    // It ensures every time you open add modal, it's empty. That's clean.
+  });
+  addModalElement.addEventListener('show.bs.modal', function () {
+    // Reset fields each time modal opens (so even after previous add/cancel, fields are blank)
+    document.getElementById("name").value = "";
+    document.getElementById("room").value = "";
+    document.getElementById("phone").value = "";
+    document.getElementById("occupation").value = "";
+  });
+  
+  // also keep legacy window.addStudent accessible for onclick binding
+  window.addStudent = addStudent;
+  
+  // small improvement: for any dynamically added delete button we already use deleteStudentByRow. Also existing view works.
+  // edge: For initial default rows we need to also let delete work. All rendered rows after renderTable use deleteStudentByRow.
+  // Since we changed the initial rendering to use JS array, existing hardcoded HTML rows are replaced. So we won't have old buttons.
+  // Perfect consistency.
+  
+  // Additionally we want that phone validation works on add and reset, also extra feature: unique rooms counting. Done.
+  // For demo: we also handle any old references.
+  
+  // Also because we want to support "deleteRow" that was originally used? Not needed but we keep dummy for safety.
+  console.log("Student management ready — all fields reset after add ✔️");
+  
+  // minor fix: ensure occupation badges & room badges dynamic.
+  // Also phone input restrict to numbers only while typing? add optional attribute pattern but we already validate.
+  const phoneInput = document.getElementById("phone");
+  if(phoneInput) {
+    phoneInput.addEventListener("input", function(e) {
+      this.value = this.value.replace(/\D/g, '').slice(0,10);
+    });
+  }
+</script>
+
+</body>
+</html>

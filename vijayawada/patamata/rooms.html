@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Netify Room Details</title>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+<style>
+body {
+  margin: 0;
+  font-family: 'Segoe UI', sans-serif;
+  background: #f4f6fb;
+}
+
+/* HEADER */
+.hero {
+  background: linear-gradient(135deg,#4e73df,#1cc88a);
+  color: white;
+  padding: 30px;
+}
+
+.hero h2 {
+  margin: 0;
+}
+
+/* STATS */
+.stat-card {
+  background: white;
+  border-radius: 15px;
+  padding: 20px;
+  text-align: center;
+  box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+}
+
+.stat-number {
+  font-size: 28px;
+  font-weight: bold;
+}
+
+/* FLOOR SECTION */
+.floor-section {
+  padding: 20px;
+}
+
+.floor-title {
+  margin-bottom: 15px;
+  font-weight: 600;
+}
+
+/* ROOM GRID */
+.room-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 15px;
+}
+
+/* ROOM CARD */
+.room-card {
+  padding: 15px;
+  border-radius: 12px;
+  color: white;
+  transition: 0.3s;
+}
+
+.room-card:hover {
+  transform: translateY(-5px);
+}
+
+.filled {
+  background: linear-gradient(135deg,#1cc88a,#13855c);
+}
+
+.empty {
+  background: linear-gradient(135deg,#36b9cc,#1f8a9b);
+}
+
+.room-number {
+  font-size: 18px;
+  font-weight: bold;
+}
+</style>
+</head>
+
+<body>
+
+<!-- HERO -->
+<div class="hero">
+  <h2>🏨 Room Management Overview</h2>
+  <p>
+    Monitor all rooms across floors, track occupancy, and manage hostel space efficiently.
+    This dashboard provides a clear and structured view of room allocation and availability.
+  </p>
+</div>
+
+<!-- SEARCH BAR -->
+<div class="container-fluid px-4 mt-3">
+  <input 
+    type="text" 
+    id="searchInput" 
+    class="form-control" 
+    placeholder="🔍 Search by Room Number or Name..."
+  >
+</div>
+
+<!-- STATS -->
+<div class="container-fluid mt-4 px-4">
+  <div class="row g-3">
+
+    <div class="col-md-3">
+      <div class="stat-card">
+        <div>Total Rooms</div>
+        <div class="stat-number text-primary">10</div>
+      </div>
+    </div>
+
+    <div class="col-md-3">
+      <div class="stat-card">
+        <div>Filled Rooms</div>
+        <div class="stat-number text-success">7</div>
+      </div>
+    </div>
+
+    <div class="col-md-3">
+      <div class="stat-card">
+        <div>Empty Rooms</div>
+        <div class="stat-number text-info">3</div>
+      </div>
+    </div>
+
+    <div class="col-md-3">
+      <div class="stat-card">
+        <div>Total Floors</div>
+        <div class="stat-number text-dark">3</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- FLOOR 1 -->
+<div class="floor-section">
+  <h4 class="floor-title">1st Floor (4 Rooms)</h4>
+
+  <div class="room-grid">
+    <div class="room-card filled">
+      <div class="room-number">101</div>
+      <small>Rahul</small>
+    </div>
+
+    <div class="room-card filled">
+      <div class="room-number">102</div>
+      <small>Ajay</small>
+    </div>
+
+    <div class="room-card empty">
+      <div class="room-number">103</div>
+      <small>Available</small>
+    </div>
+
+    <div class="room-card filled">
+      <div class="room-number">104</div>
+      <small>Kiran</small>
+    </div>
+  </div>
+</div>
+
+<!-- FLOOR 2 -->
+<div class="floor-section">
+  <h4 class="floor-title">2nd Floor (3 Rooms)</h4>
+
+  <div class="room-grid">
+    <div class="room-card filled">
+      <div class="room-number">201</div>
+      <small>Ramesh</small>
+    </div>
+
+    <div class="room-card empty">
+      <div class="room-number">202</div>
+      <small>Available</small>
+    </div>
+
+    <div class="room-card filled">
+      <div class="room-number">203</div>
+      <small>Suresh</small>
+    </div>
+  </div>
+</div>
+
+<!-- FLOOR 3 -->
+<div class="floor-section">
+  <h4 class="floor-title">3rd Floor (3 Rooms)</h4>
+
+  <div class="room-grid">
+    <div class="room-card filled">
+      <div class="room-number">301</div>
+      <small>Mahesh</small>
+    </div>
+
+    <div class="room-card empty">
+      <div class="room-number">302</div>
+      <small>Available</small>
+    </div>
+
+    <div class="room-card filled">
+      <div class="room-number">303</div>
+      <small>Arjun</small>
+    </div>
+  </div>
+</div>
+
+<!-- SEARCH SCRIPT -->
+<script>
+document.getElementById("searchInput").addEventListener("keyup", function() {
+  let value = this.value.toLowerCase();
+
+  document.querySelectorAll(".room-card").forEach(card => {
+    let text = card.innerText.toLowerCase();
+
+    if (text.includes(value)) {
+      card.style.display = "block";
+    } else {
+      card.style.display = "none";
+    }
+  });
+});
+</script>
+
+</body>
+</html>
